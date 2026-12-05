@@ -7,4 +7,10 @@ from beewell.db import Base
 def test_users_table_is_registered() -> None:
     """Alembic only sees tables that are registered on Base.metadata."""
     users = Base.metadata.tables["users"]
-    assert set(users.columns.keys()) == {"id", "email", "password_hash", "created_at"}
+    assert set(users.columns.keys()) == {
+        "id",
+        "email",
+        "display_name",
+        "password_hash",
+        "created_at",
+    }

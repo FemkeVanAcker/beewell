@@ -20,6 +20,8 @@ class User(Base):
     # 320 characters is the longest an email address can be.
     # unique + index: no two accounts with the same email, and fast lookup at login.
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    # What BeeWell calls you in greetings. A nickname is fine, no legal name needed.
+    display_name: Mapped[str] = mapped_column(String(50))
     # Never the password itself, only the Argon2 hash of it (step 3).
     password_hash: Mapped[str] = mapped_column(String(255))
     # Filled in by PostgreSQL itself when the row is inserted, with time zone.
