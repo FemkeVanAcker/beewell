@@ -9,6 +9,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # fake value so Settings() loads in CI (there is no .env file here).
+      # becomes the real test database URL once the postgres service is added.
+      DATABASE_URL: postgresql+psycopg://user:password@localhost:5432/beewell
     steps:
       - uses: actions/checkout@v5
 
