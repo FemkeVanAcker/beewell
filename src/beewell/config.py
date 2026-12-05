@@ -12,5 +12,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env")
     log_level: str = "INFO"
     debug: bool = False
+    database_url: str
 
 settings = Settings()
