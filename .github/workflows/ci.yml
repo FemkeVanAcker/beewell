@@ -9,10 +9,28 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    # A throwaway PostgreSQL database, only for this CI run.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: beewell_test
+        ports:
+          - 5432:5432
+        # Wait until PostgreSQL accepts connections before the steps start.
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     env:
-      # fake value so Settings() loads in CI (there is no .env file here).
-      # becomes the real test database URL once the postgres service is added.
-      DATABASE_URL: postgresql+psycopg://user:password@localhost:5432/beewell
+      # Points at the postgres service above (there is no .env file in CI).
+      # Not a real secret: this database only exists during the CI run.
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/beewell_test
     steps:
       - uses: actions/checkout@v5
 
@@ -23,6 +41,12 @@ jobs:
 
       - name: Install Python + dependencies (exactly as in uv.lock)
         run: uv sync --locked
+
+      - name: Run migrations on an empty database
+        run: uv run alembic upgrade head
+
+      - name: Check that the migrations match the models
+        run: uv run alembic check
 
       - name: Run tests
         run: uv run pytest -v
